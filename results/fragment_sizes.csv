@@ -1,0 +1,11 @@
+fragment_id,category,rows,size_mb,file_path
+F1,POLITICS,35602,14.056,fragments\Fragment_POLITICS.jsonl
+F2,WELLNESS,17945,8.413,fragments\Fragment_WELLNESS.jsonl
+F3,ENTERTAINMENT,17362,6.4508,fragments\Fragment_ENTERTAINMENT.jsonl
+F4,TRAVEL,9900,4.4258,fragments\Fragment_TRAVEL.jsonl
+F5,STYLE & BEAUTY,9814,4.1,fragments\Fragment_STYLE_AND_BEAUTY.jsonl
+F6,PARENTING,8791,4.0832,fragments\Fragment_PARENTING.jsonl
+F7,HEALTHY LIVING,6694,2.8044,fragments\Fragment_HEALTHY_LIVING.jsonl
+F8,QUEER VOICES,6347,2.6549,fragments\Fragment_QUEER_VOICES.jsonl
+F9,FOOD & DRINK,6340,2.4463,fragments\Fragment_FOOD_AND_DRINK.jsonl
+F10,BUSINESS,5992,2.5621,fragments\Fragment_BUSINESS.jsonl
