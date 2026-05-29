@@ -4,16 +4,6 @@ import pandas as pd
 
 RESULTS_DIR = "results"
 
-# Query Volume Matrix mô phỏng workload theo khu vực.
-# Mỗi site có xu hướng truy cập cao với một số nhóm tin tức đặc trưng:
-# - New York: chính trị và kinh doanh
-# - London: giải trí, thời trang, tiếng nói cộng đồng
-# - Tokyo: du lịch và ẩm thực
-# - Mumbai: sức khỏe, đời sống và gia đình
-#
-# Ma trận này là input cho thuật toán Greedy Best-Fit Allocation.
-# Thuật toán sẽ dùng tần suất truy cập kết hợp với DataSize của từng fragment
-# để chọn site giúp giảm tổng Communication Cost.
 QUERY_VOLUME_DATA = [
     # New York: trung tâm chính trị / kinh doanh
     ["POLITICS", 1800, 600, 300, 500],
@@ -36,16 +26,6 @@ QUERY_VOLUME_DATA = [
 
 
 def generate_query_matrix() -> pd.DataFrame:
-    """
-    Tạo Query Volume Matrix cho 10 fragments và 4 sites.
-
-    Mỗi giá trị trong ma trận biểu diễn số lần một site truy cập
-    một fragment trong một ngày.
-
-    Output:
-        results/query_volume_matrix.csv
-    """
-
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
     query_matrix = pd.DataFrame(

@@ -23,6 +23,7 @@ TOP_10_CATEGORIES = [
 def make_safe_filename(category: str) -> str:
     return (
         category
+        .replace(" & ", "_AND_")
         .replace(" ", "_")
         .replace("&", "AND")
         .replace("/", "_")
