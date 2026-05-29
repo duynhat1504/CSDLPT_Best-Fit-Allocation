@@ -8,7 +8,7 @@ from failure_simulation import simulate_site_failure, simulate_missing_fragment
 def main():
     print("=" * 100)
     print("GLOBAL NEWS AGENCY - BEST-FIT ALLOCATION DEMO")
-    print("Category 1 - Topic 6: Fragmentation and Data Distribution")
+    print("Category 1 - Topic 6")
     print("=" * 100)
 
     print("\nBƯỚC 1: TẠO 10 FRAGMENTS TỪ DATASET")
