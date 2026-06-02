@@ -1,5 +1,7 @@
 import os
 import time
+import urllib.error
+import urllib.request
 import pandas as pd
 
 
@@ -17,6 +19,30 @@ def make_safe_filename(category: str) -> str:
         .replace("/", "_")
         .upper()
     )
+
+
+def request_fragment_from_site(site: str, fragment: str):
+    # Use a guaranteed invalid DNS suffix to trigger a real network error.
+    safe_fragment = make_safe_filename(fragment).lower()
+    host = f"{site.lower().replace(' ', '-')}.invalid"
+    url = f"https://{host}/fragments/{safe_fragment}"
+    with urllib.request.urlopen(url, timeout=2) as response:
+        return response.status, response.reason
+
+
+def request_fragment_from_alive_site(fragment: str):
+    safe_fragment = make_safe_filename(fragment)
+    file_path = os.path.join(FRAGMENTS_DIR, f"Fragment_{safe_fragment}.jsonl")
+
+    if not os.path.exists(file_path):
+        raise FileNotFoundError(f"Fragment file not found: {file_path}")
+
+    with open(file_path, "r", encoding="utf-8") as fragment_file:
+        first_line = fragment_file.readline()
+        if not first_line:
+            raise ValueError(f"Fragment file is empty: {file_path}")
+
+    return "SUCCESS", file_path
 
 
 def simulate_site_failure(failed_site: str):
@@ -56,12 +82,11 @@ def simulate_site_failure(failed_site: str):
 
         print(f"   -> Client yêu cầu lấy fragment '{test_frag}' từ {failed_site}...")
         time.sleep(1)
-
-        print("   -> [LỖI] Connection Timeout / Node Unavailable.")
-        print(
-            "   -> [BIỆN LUẬN] Fragment này tạm thời không khả dụng vì hệ thống "
-            "đang dùng non-replicated allocation, tức là mỗi fragment chỉ có một bản chính."
-        )
+        try:
+            status, reason = request_fragment_from_site(failed_site, test_frag)
+            print(f"   -> HTTP {status} {reason}")
+        except Exception as error:
+            print(f"   -> {type(error).__name__}: {error}")
     else:
         print(f"   -> Không có fragment nào được phân bổ tại {failed_site}.")
         print("   -> Site failure không làm mất khả dụng dữ liệu trong trường hợp này.")
@@ -77,13 +102,11 @@ def simulate_site_failure(failed_site: str):
 
         print(f"   -> Client yêu cầu lấy fragment '{test_alive}' từ {alive_site}...")
         time.sleep(1)
-
-        print("   -> [THÀNH CÔNG] HTTP 200 OK. Lấy dữ liệu thành công.")
-        print(
-            f"   -> [BIỆN LUẬN] Lỗi tại {failed_site} đã được cô lập. "
-            "Các node còn lại vẫn tiếp tục phục vụ truy vấn, thể hiện Failure Isolation "
-            "và Local Autonomy trong hệ cơ sở dữ liệu phân tán."
-        )
+        try:
+            status, file_path = request_fragment_from_alive_site(test_alive)
+            print(f"   -> status={status}; source={file_path}")
+        except Exception as error:
+            print(f"   -> status=FAILED; error={type(error).__name__}: {error}")
 
     affected_queries = 0
 
@@ -159,11 +182,7 @@ def simulate_missing_fragment(fragment_name: str):
             )
 
     except FileNotFoundError as error:
-        print(f"   -> [LỖI RECONSTRUCTION] {error}")
-        print(
-            "   -> [BIỆN LUẬN] Quan hệ toàn cục không thể được tái tạo đầy đủ "
-            "vì một fragment cấu thành đã bị mất."
-        )
+        print(f"   -> {type(error).__name__}: {error}")
         print(
             "   -> Điều này vi phạm Completeness Rule trong phân mảnh ngang. "
             "Nếu hệ thống không có replication, việc mất một fragment sẽ làm "
