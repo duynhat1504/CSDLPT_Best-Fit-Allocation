@@ -3,40 +3,73 @@ import pandas as pd
 
 
 RESULTS_DIR = "results"
+SITES = ["New York", "London", "Tokyo", "Mumbai"]
 
-QUERY_VOLUME_DATA = [
-    # New York: trung tâm chính trị / kinh doanh
-    ["POLITICS", 1800, 600, 300, 500],
-    ["BUSINESS", 1900, 800, 400, 600],
 
-    # London: giải trí / thời trang / xã hội
-    ["ENTERTAINMENT", 600, 1800, 500, 700],
-    ["STYLE & BEAUTY", 700, 1700, 600, 400],
-    ["QUEER VOICES", 400, 1200, 200, 300],
+def generate_workload_by_rank(index: int, rows: int) -> list[int]:
+    dominant_site_index = index % len(SITES)
 
-    # Tokyo: du lịch / ẩm thực
-    ["TRAVEL", 500, 600, 1800, 400],
-    ["FOOD & DRINK", 600, 700, 1600, 500],
+    if rows >= 30000:
+        high = 1900
+        medium = 800
+        low = 400
+    elif rows >= 15000:
+        high = 1700
+        medium = 700
+        low = 350
+    elif rows >= 8000:
+        high = 1500
+        medium = 600
+        low = 300
+    else:
+        high = 1300
+        medium = 500
+        low = 250
 
-    # Mumbai: sức khỏe / đời sống / gia đình
-    ["WELLNESS", 400, 500, 600, 1700],
-    ["HEALTHY LIVING", 300, 400, 500, 1600],
-    ["PARENTING", 500, 600, 400, 1500],
-]
+    workload = [low, low, low, low]
+
+    # Site chính có tần suất cao nhất
+    workload[dominant_site_index] = high
+
+    # Site phụ có tần suất trung bình
+    secondary_site_index = (dominant_site_index + 1) % len(SITES)
+    workload[secondary_site_index] = medium
+
+    return workload
 
 
 def generate_query_matrix() -> pd.DataFrame:
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
+    selected_categories_path = os.path.join(RESULTS_DIR, "selected_categories.csv")
+
+    if not os.path.exists(selected_categories_path):
+        raise FileNotFoundError(
+            f"Không tìm thấy {selected_categories_path}. "
+            "Hãy chạy create_fragments.py trước."
+        )
+
+    selected_categories_df = pd.read_csv(selected_categories_path)
+
+    query_rows = []
+
+    for index, row in selected_categories_df.iterrows():
+        category = row["category"]
+        rows = int(row["rows"])
+
+        workload = generate_workload_by_rank(index, rows)
+
+        query_rows.append([category] + workload)
+
     query_matrix = pd.DataFrame(
-        QUERY_VOLUME_DATA,
-        columns=["fragment", "New York", "London", "Tokyo", "Mumbai"]
+        query_rows,
+        columns=["fragment"] + SITES
     )
 
     output_path = os.path.join(RESULTS_DIR, "query_volume_matrix.csv")
     query_matrix.to_csv(output_path, index=False)
 
-    print("Đã tạo Query Volume Matrix:")
+    print("Đã tạo Query Volume Matrix tự động từ selected_categories.csv:")
     print(query_matrix)
     print(f"\nFile được lưu tại: {output_path}")
 
